@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>대출 상환 순서 계산기 — 실부담 금리로 뭐부터 갚을지 30초 계산</title>
+<meta name="description" content="회사·정부 지원금(이차보전)을 뺀 실부담 금리와 중도상환수수료를 반영해, 사내대출·마이너스통장·전세대출 중 어디부터 갚아야 진짜 이득인지 30초에 계산하는 무료 계산기. 설치·로그인 없이 브라우저에서 바로 계산하고, 결과를 카드 이미지로 저장해 공유할 수 있어요.">
+<meta name="keywords" content="대출 상환 순서, 중도상환수수료 계산, 실부담 금리, 사내대출 상환, 마이너스통장 상환, 전세대출 상환, 대출 계산기, 이차보전">
+<meta name="robots" content="index, follow">
+<meta name="author" content="대출 상환 순서 계산기">
+<!-- ▼▼ 배포 도메인: https://rerewkd9-cell.github.io/loan-payoff-calc (이 블록 전체 = OG 도메인 1곳).
+     og:image 는 같은 폴더의 ./og-image.png 파일을 가리키는 절대 주소입니다. ▼▼ -->
+<link rel="canonical" href="https://rerewkd9-cell.github.io/loan-payoff-calc/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="대출 상환 순서 계산기">
+<meta property="og:url" content="https://rerewkd9-cell.github.io/loan-payoff-calc/">
+<meta property="og:title" content="대출 상환 순서 계산기 — 명목금리 말고 실부담 금리로">
+<meta property="og:description" content="사내대출·마통·전세대출, 뭐부터 갚아야 진짜 이득? 회사·정부 지원금을 뺀 실부담 금리와 중도상환수수료까지 반영해 30초에 계산.">
+<meta property="og:image" content="https://rerewkd9-cell.github.io/loan-payoff-calc/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="대출 상환 순서 계산기 — 사내대출 · 마통 · 전세, 뭐부터 갚아야 진짜 이득?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="대출 상환 순서 계산기 — 명목금리 말고 실부담 금리로">
+<meta name="twitter:description" content="명목금리 말고 실부담 금리로 — 뭐부터 갚아야 이득인지 30초 계산.">
+<meta name="twitter:image" content="https://rerewkd9-cell.github.io/loan-payoff-calc/og-image.png">
+<!-- ▲▲ OG 도메인 끝 ▲▲ -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314181F'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%237FE7C4' font-family='sans-serif' font-weight='700'%3E%25%3C/text%3E%3C/svg%3E">
+<!-- 외부 폰트(선택): 기본 상태는 외부 요청 0개(시스템 폰트 스택 사용). Pretendard를 CDN으로 불러오려면 아래 두 줄의 주석을 풀어 주세요.
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+-->
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F0F2F5;
+    --text: #111214;
+    --quiet: #5F656E;
+    --faint: #7E8591;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --good: #146C43;
+    --good-soft: #E3F1E9;
+    --warn: #8A4B00;
+    --warn-soft: #FCEFD6;
+    --track: #E7EAEE;
+    --bar-now: #A9B0BA;
+    --bar-lump: #6A727E;
+    --hero-quiet: rgba(255, 255, 255, .78);
+    --hero-fill: rgba(255, 255, 255, .12);
+    --mint: #7FE7C4;
+    --amber: #FCD34D;
+    --shadow: 0 8px 28px rgb(0 0 0 / .14);
+    --r-card: 20px;
+    --r-part: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --good: #4ADE80;
+      --good-soft: rgba(74, 222, 128, .14);
+      --warn: #FCD34D;
+      --warn-soft: rgba(251, 191, 36, .15);
+      --track: rgb(255 255 255 / .08);
+      --bar-now: rgb(255 255 255 / .28);
+      --bar-lump: rgb(255 255 255 / .52);
+      --shadow: 0 8px 28px rgb(0 0 0 / .5);
+    }
+  }
+  html { background: var(--ground); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  h1, h2, p, ol, ul, dl, dd, dt { margin: 0; }
+  ol { padding: 0; list-style: none; }
+  b, strong { font-weight: 700; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+
+  /* ── 레이아웃 ───────────────────────────── */
+  .app {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(128px + env(safe-area-inset-bottom));
+  }
+  .head { padding: 2px 2px 14px; }
+  .head h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+  .head-sub { margin-top: 4px; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .head-sub b { color: var(--text); font-weight: 700; }
+
+  .layout { display: flex; flex-direction: column; gap: 14px; }
+  .col { display: contents; }
+  #secHero { order: 1; }
+  #secLoans { order: 2; }
+  #secBudget { order: 3; }
+  #secChart { order: 4; }
+  #secCmp { order: 5; }
+  #secStats { order: 6; }
+  #secShare { order: 7; }
+
+  @media (min-width: 900px) {
+    html[data-wide] .app { max-width: 1060px; padding: 26px 24px 72px; }
+    html[data-wide] .head h1 { font-size: 24px; }
+    html[data-wide] .head-sub { font-size: 14px; }
+    html[data-wide] .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; align-items: start; }
+    html[data-wide] .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    html[data-wide] .col-in { grid-column: 1; grid-row: 1; }
+    html[data-wide] .col-res { grid-column: 2; grid-row: 1; }
+    html[data-wide] .hero { padding: 24px 22px 22px; }
+    html[data-wide] .hero-big { font-size: 52px; }
+  }
+
+  .card { background: var(--card); border-radius: var(--r-card); padding: 18px 16px; }
+  .card h2, .sec-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+  .sec-sub { margin-top: 4px; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+  /* ── 히어로(결과 요약) ───────────────────── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    padding: 20px 18px 18px;
+    color: #FFFFFF;
+    background-color: #14181F;
+    /* 외부 이미지 없이 CSS 레이어드 그라데이션만으로 그리는 히어로 배경 (외부 요청 0개) */
+    background-image:
+      radial-gradient(120% 90% at 88% 0%, rgba(127, 231, 196, .22) 0%, rgba(127, 231, 196, 0) 55%),
+      radial-gradient(90% 80% at 0% 100%, rgba(252, 211, 77, .12) 0%, rgba(252, 211, 77, 0) 60%),
+      linear-gradient(135deg, #17324A 0%, #0F1B28 55%, #090D12 100%);
+    background-repeat: no-repeat;
+  }
+  .hero-label { font-size: 14px; font-weight: 600; color: var(--hero-quiet); }
+  .hero-label-note { font-weight: 500; opacity: .82; }
+  .hero-big { margin-top: 2px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.08; }
+  .hero-big .unit { font-size: 20px; font-weight: 600; color: var(--hero-quiet); margin-left: 5px; letter-spacing: 0; }
+  .hero-line { margin-top: 6px; font-size: 14.5px; color: var(--hero-quiet); }
+  .hero-line b { color: #FFFFFF; font-weight: 700; }
+  .hero-h2 { margin-top: 18px; font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .hero-h2 small { font-size: 12.5px; font-weight: 500; color: var(--hero-quiet); }
+  .rank { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+  .rk { display: flex; gap: 8px; align-items: flex-start; }
+  .rk-no { flex: none; width: 22px; text-align: center; font-size: 19px; font-weight: 800; line-height: 24px; color: var(--mint); }
+  .rk-body { flex: 1; min-width: 0; }
+  .rk-top { display: flex; align-items: baseline; gap: 8px; }
+  .rk-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.35; }
+  .rk-rate { flex: none; font-size: 16px; font-weight: 800; }
+  .rk-sub { margin-top: 2px; font-size: 13px; color: var(--hero-quiet); line-height: 1.45; }
+  .rk-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px 2px 6px; margin-right: 5px; border-radius: 999px;
+    background: rgba(252, 211, 77, .18); color: var(--amber);
+    font-size: 12px; font-weight: 700; line-height: 1.35; vertical-align: 1px;
+    white-space: nowrap;
+  }
+  .rk-tag .glyph { width: 14px; height: 14px; }
+  .rk-empty { font-size: 13.5px; color: var(--hero-quiet); }
+  .hero-note { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-part); background: var(--hero-fill); font-size: 13px; line-height: 1.5; color: #FFFFFF; }
+
+  /* ── 내 대출 ───────────────────────────── */
+  .sec-loans { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+  .textbtn {
+    border: 0; background: transparent; color: var(--quiet);
+    font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 8px;
+    border-radius: 10px; transition: transform .12s ease-out;
+  }
+  .textbtn:active { transform: scale(.95); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 44px; padding: 0 14px 0 11px; border: 0; border-radius: 999px;
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .chip .glyph { width: 16px; height: 16px; color: var(--quiet); }
+  .chip:active { transform: scale(.95); }
+  .sec-hint { padding: 0 2px; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+  .loan-list { display: flex; flex-direction: column; gap: 10px; }
+  .loan-empty { padding: 16px; border-radius: var(--r-card); background: var(--card); font-size: 13.5px; color: var(--quiet); }
+  .loan { background: var(--card); border-radius: var(--r-card); padding: 13px 12px 6px; }
+
+  .loan-top { display: flex; gap: 8px; align-items: stretch; }
+  .f-grow { flex: 1; min-width: 0; }
+  .f {
+    display: flex; flex-direction: column; justify-content: center; gap: 1px;
+    min-width: 0; min-height: 56px; padding: 7px 10px 6px;
+    border-radius: var(--r-part); background: var(--fill); cursor: text;
+    transition: box-shadow .12s ease-out;
+  }
+  .f:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .f-lab { font-size: 12px; line-height: 1.3; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .f-in {
+    width: 100%; min-width: 0; height: 28px; padding: 0; border: 0; outline: none;
+    background: transparent; font-size: 17px; font-weight: 600; color: var(--text);
+  }
+  .f-in::placeholder { color: var(--faint); font-weight: 500; }
+  .del {
+    flex: none; width: 46px; min-height: 56px; border: 0; border-radius: var(--r-part);
+    background: var(--fill); color: var(--quiet);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .12s ease-out;
+  }
+  .del:active { transform: scale(.95); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .f-note { margin-top: 7px; padding: 0 2px; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .adv-btn {
+    margin-top: 2px; width: 100%; min-height: 44px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 4px; border: 0; background: transparent;
+    color: var(--quiet); font-size: 13px; font-weight: 600; border-radius: var(--r-part);
+    transition: transform .12s ease-out;
+  }
+  .adv-btn:active { transform: scale(.98); }
+  .adv-meta { margin-left: auto; min-width: 0; font-weight: 500; font-size: 12.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adv-btn .glyph { transition: transform .15s ease-out; }
+  .adv-btn[aria-expanded="true"] .glyph { transform: rotate(180deg); }
+  .adv { padding: 0 0 10px; }
+  .adv .grid2 { margin-top: 0; }
+  .adv-note { margin-top: 8px; padding: 0 2px; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+
+  /* ── 상환 여유금 ─────────────────────────── */
+  .bud { padding-top: 12px; }
+  .bud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .bud-lab { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .bud-val { display: flex; align-items: center; gap: 5px; flex: none; font-size: 12.5px; color: var(--quiet); }
+  .bud-val input {
+    width: 96px; height: 44px; padding: 0 9px; border: 0; border-radius: var(--r-part);
+    background: var(--fill); text-align: right; font-size: 17px; font-weight: 800; color: var(--text);
+    outline: none; transition: box-shadow .12s ease-out;
+  }
+  .bud-val input:focus { box-shadow: 0 0 0 2px var(--key); }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; display: block;
+    width: 100%; height: 44px; margin: 2px 0 0; padding: 0;
+    background: transparent; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--fill); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 28px; margin-top: -10px; border: 0; border-radius: 50%;
+    background: var(--key); box-shadow: 0 0 0 4px var(--card);
+  }
+  input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--fill); }
+  input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--key); box-shadow: 0 0 0 4px var(--card); }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--key); }
+  .bud-scale { display: flex; justify-content: space-between; margin-top: -4px; font-size: 12px; color: var(--quiet); }
+
+  /* ── 월 이자 차트 ────────────────────────── */
+  .chart { display: block; width: 100%; height: auto; margin-top: 12px; }
+  .chart text { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .c-lab { fill: var(--quiet); font-size: 12.5px; font-weight: 500; }
+  .c-lab-b { fill: var(--text); font-size: 12.5px; font-weight: 700; }
+  .c-val { fill: var(--text); font-size: 13.5px; font-weight: 700; }
+  .c-track { fill: var(--track); }
+  .c-now { fill: var(--bar-now); }
+  .c-lump { fill: var(--bar-lump); }
+  .c-final { fill: var(--good); }
+
+  /* ── 명목 vs 실부담 ───────────────────────── */
+  .cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .cmp-col { background: var(--fill); border-radius: var(--r-part); padding: 12px 8px 10px; min-width: 0; }
+  .cmp-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.3; }
+  .cmp-pick { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 11.5px; font-weight: 700; }
+  .cmp-list { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .cmp-list li { display: flex; align-items: baseline; gap: 4px; font-size: 12.5px; line-height: 1.4; }
+  .cmp-n { flex: none; width: 12px; color: var(--quiet); font-weight: 700; }
+  .cmp-name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.35; }
+  .cmp-flag { flex: none; color: var(--warn); display: inline-flex; }
+  .cmp-flag .glyph { width: 14px; height: 14px; }
+  .cmp-rate { flex: none; font-weight: 700; }
+  .cmp-sum { margin-top: 10px; font-size: 11.5px; color: var(--quiet); line-height: 1.3; }
+  .cmp-sum b { display: block; margin-top: 1px; font-size: 15px; font-weight: 800; color: var(--text); }
+  .cmp-line { margin-top: 12px; }
+  .cmp-line strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .cmp-line span { display: block; margin-top: 3px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+
+  /* ── 절약 내역 ──────────────────────────── */
+  .stats { margin-top: 6px; }
+  .st { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 14px; }
+  .st dt { color: var(--quiet); flex: none; }
+  .st dd { font-weight: 700; text-align: right; }
+  .st-key dt { color: var(--text); font-weight: 700; }
+  .st-key dd { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* ── 공유 ─────────────────────────────── */
+  .share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 52px; padding: 0 8px; border: 0; border-radius: var(--r-part);
+    font-size: 14px; font-weight: 700;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn .glyph { width: 18px; height: 18px; }
+  .btn-key { background: var(--key); color: var(--on-key); }
+  .btn-sub { background: var(--fill); color: var(--text); }
+  .copy-fb {
+    display: block; width: 100%; margin-top: 10px; padding: 12px;
+    border: 0; border-radius: var(--r-part); background: var(--fill);
+    font-size: 13.5px; line-height: 1.55; color: var(--text); min-height: 168px; resize: vertical;
+    -webkit-user-select: text; user-select: text;
+  }
+  .copy-fb:focus { outline: none; box-shadow: 0 0 0 2px var(--key); }
+  .card-prev { margin-top: 12px; }
+  .card-prev img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .card-prev p { margin-top: 6px; }
+
+  /* ── 안내 콘텐츠 (계산 원리 · FAQ) ───────── */
+  .guide { margin-top: 28px; }
+  .guide-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  @media (min-width: 900px) {
+    html[data-wide] .guide-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; align-items: start; }
+  }
+  .guide .card { padding: 20px 18px; }
+  .guide h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
+  .guide h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -.005em; }
+  .guide p { font-size: 13.5px; color: var(--quiet); line-height: 1.7; }
+  .guide p b { color: var(--text); font-weight: 700; }
+  .guide a { color: inherit; text-underline-offset: 3px; }
+  .prin { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .prin-item { padding-top: 14px; border-top: 1px solid var(--track); }
+  .prin-item:first-child { padding-top: 0; border-top: 0; }
+  .prin-item p { margin-top: 4px; }
+  .prin-formula {
+    display: inline-block; margin-top: 7px; padding: 5px 10px; border-radius: 8px;
+    background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; line-height: 1.45;
+  }
+  .faq { margin-top: 10px; }
+  .faq details { border-top: 1px solid var(--track); }
+  .faq details:first-child { border-top: 0; }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 52px; padding: 10px 2px; cursor: pointer; list-style: none;
+    font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--text);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary .glyph { flex: none; color: var(--quiet); transition: transform .15s ease-out; }
+  .faq details[open] summary .glyph { transform: rotate(180deg); }
+  .faq .faq-a { padding: 0 2px 16px; font-size: 13.5px; color: var(--quiet); line-height: 1.7; }
+  .faq .faq-a b { color: var(--text); font-weight: 700; }
+
+  /* ── 푸터 ─────────────────────────────── */
+  .foot { margin-top: 22px; padding: 0 4px; }
+  .disc { font-size: 12px; color: var(--quiet); line-height: 1.55; }
+  .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 8px; font-size: 12.5px; }
+  .foot-links a { color: var(--quiet); text-decoration: none; font-weight: 600; padding: 6px 2px; border-radius: 6px; }
+  .foot-links a:hover { color: var(--text); text-decoration: underline; }
+  .foot-links .sep { color: var(--faint); }
+  .foot-copy { margin-top: 6px; font-size: 11.5px; color: var(--quiet); }
+
+  /* ── 하단 요약 바 ───────────────────────── */
+  .mini {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: flex; justify-content: center;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .mini-in {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; max-width: 560px; min-height: 54px;
+    padding: 6px 8px 6px 16px; border: 0; border-radius: 999px;
+    background: var(--key); color: var(--on-key); box-shadow: var(--shadow); text-align: left;
+    transition: transform .12s ease-out;
+  }
+  .mini-in:active { transform: scale(.98); }
+  .mini-txt { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+  .mini-txt b { display: block; font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .78; }
+  .mini-go {
+    flex: none; display: inline-flex; align-items: center; gap: 1px;
+    height: 40px; padding: 0 12px 0 14px; border-radius: 999px;
+    background: var(--on-key); color: var(--key); font-size: 12.5px; font-weight: 700;
+  }
+  .mini-go .glyph { width: 16px; height: 16px; }
+
+  /* ── 토스트 ───────────────────────────── */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40;
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100vw - 28px); padding: 10px 14px 10px 16px; border-radius: 999px;
+    background: #2B2F36; color: #FFFFFF; font-size: 13px; font-weight: 600; line-height: 1.4;
+    box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transform: translate(-50%, 14px);
+    transition: opacity .18s ease-out, transform .18s ease-out;
+  }
+  .toast.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  .toast button {
+    flex: none; border: 0; background: transparent; color: #8FE3C0;
+    font-size: 13px; font-weight: 800; min-height: 36px; padding: 0 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .toast { background: #F4F5F7; color: #111214; }
+    .toast button { color: #0B6B45; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.2a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.6 7l.7 11.6a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.4 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-chevron-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.6v5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.25" fill="currentColor"/></symbol>
+    <symbol id="glyph-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.8L12 4l4 3.8M5.5 13v4.5A1.5 1.5 0 0 0 7 19h10a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11.4l4 4 4-4M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M4.5 10.5a8 8 0 1 1 2.2 6.6M4.5 5.5v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<main class="app">
+  <header class="head">
+    <h1>대출 상환 순서 계산기</h1>
+    <p class="head-sub">회사·정부 지원금을 뺀 <b>실부담 금리</b>로 — 어디부터 갚아야 진짜 이득인지 30초 계산</p>
+  </header>
+
+  <div class="layout">
+    <div class="col col-in">
+
+      <section class="sec-loans" id="secLoans" aria-labelledby="hLoans">
+        <div class="sec-head">
+          <h2 id="hLoans">내 대출</h2>
+          <button type="button" class="textbtn" id="resetBtn">초기화</button>
+        </div>
+        <div class="chips" id="presetChips"></div>
+        <div class="loan-list" id="loanList"></div>
+        <p class="sec-hint">칩을 누르면 평균 조건으로 대출이 추가돼요. 숫자만 바꾸면 끝!</p>
+      </section>
+
+      <section class="card" id="secBudget" aria-labelledby="hBudget">
+        <h2 id="hBudget">상환 여유금</h2>
+        <div class="bud">
+          <div class="bud-top">
+            <label class="bud-lab" for="lumpNum">지금 바로 갚을 목돈</label>
+            <div class="bud-val">
+              <input id="lumpNum" type="text" inputmode="decimal" autocomplete="off" value="1,000">
+              <span>만 원</span>
+            </div>
+          </div>
+          <input type="range" id="lumpRange" min="0" max="10000" step="50" value="1000" aria-label="지금 바로 갚을 목돈 슬라이더 (0 ~ 1억 원)">
+          <div class="bud-scale"><span>0</span><span>1억 원</span></div>
+        </div>
+        <div class="bud">
+          <div class="bud-top">
+            <label class="bud-lab" for="monNum">매달 추가 상환액</label>
+            <div class="bud-val">
+              <input id="monNum" type="text" inputmode="decimal" autocomplete="off" value="50">
+              <span>만 원</span>
+            </div>
+          </div>
+          <input type="range" id="monRange" min="0" max="300" step="5" value="50" aria-label="매달 추가 상환액 슬라이더 (0 ~ 300만 원)">
+          <div class="bud-scale"><span>0</span><span>300만 원</span></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="col col-res">
+
+      <section class="hero" id="secHero" aria-labelledby="heroH2">
+        <p class="hero-label">12개월 순 절약 <span class="hero-label-note">· 중도상환수수료 차감 후</span></p>
+        <p class="hero-big"><span id="heroBig">68.8</span><span class="unit" id="heroUnit">만 원</span></p>
+        <p class="hero-line" id="heroLine"></p>
+        <h2 class="hero-h2" id="heroH2">이 순서로 갚으세요 <small>실부담 금리 기준</small></h2>
+        <ol class="rank" id="heroRank"></ol>
+        <p class="hero-note" id="heroNote" hidden></p>
+      </section>
+
+      <section class="card" id="secChart" aria-labelledby="hChart">
+        <h2 id="hChart">월 이자 비교</h2>
+        <p class="sec-sub" id="chartSub"></p>
+        <svg class="chart" id="chartSvg" viewBox="0 0 360 162" role="img" aria-label="월 이자 비교 막대 그래프"></svg>
+      </section>
+
+      <section class="card" id="secCmp" aria-labelledby="hCmp">
+        <h2 id="hCmp">명목금리 기준 vs 실부담 기준</h2>
+        <p class="sec-sub">같은 여유금을 ‘명목금리가 높은 순서’대로 갚았을 때와 비교했어요.</p>
+        <div class="cmp">
+          <div class="cmp-col">
+            <p class="cmp-h">명목금리만 볼 때</p>
+            <ol class="cmp-list" id="cmpNomList"></ol>
+            <p class="cmp-sum">12개월 이득<b id="cmpNomSum">-</b></p>
+          </div>
+          <div class="cmp-col">
+            <p class="cmp-h">실부담 기준 <span class="cmp-pick">추천</span></p>
+            <ol class="cmp-list" id="cmpRealList"></ol>
+            <p class="cmp-sum">12개월 이득<b id="cmpRealSum">-</b></p>
+          </div>
+        </div>
+        <p class="cmp-line"><strong id="cmpHead"></strong><span id="cmpDetail"></span></p>
+      </section>
+
+      <section class="card" id="secStats" aria-labelledby="hStats">
+        <h2 id="hStats">12개월 절약 내역</h2>
+        <dl class="stats" id="statList"></dl>
+      </section>
+
+      <section class="card" id="secShare" aria-labelledby="hShare">
+        <h2 id="hShare">공유하기</h2>
+        <p class="sec-sub">결과를 텍스트로 복사하거나, 카톡·블라인드에 붙일 요약 카드 이미지로 저장해요.</p>
+        <div class="share-btns">
+          <button type="button" class="btn btn-key" id="btnCopy"><svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>결과 요약 복사</button>
+          <button type="button" class="btn btn-sub" id="btnCard"><svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>결과 카드 저장</button>
+        </div>
+        <textarea id="copyFallback" class="copy-fb" rows="9" readonly aria-label="복사할 요약 텍스트 (길게 눌러 전체 선택 후 복사)" hidden></textarea>
+        <div class="card-prev" id="cardPrevWrap" hidden>
+          <img id="cardPrev" alt="대출 상환 순서 요약 카드 미리보기">
+          <p class="sec-sub">미리보기 이미지를 길게 눌러 저장하거나 공유해도 돼요.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- 광고 배너 삽입 위치 1 (상단/결과 아래) -->
+  <!--
+    예) Google AdSense
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    예) 카카오 AdFit
+    <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-xxxxxxxxxxxxxxxx" data-ad-width="320" data-ad-height="100"></ins>
+    <script type="text/javascript" src="//t1.daumcdn.net/kas/static/ba.min.js" async></script>
+  -->
+
+  <article class="guide" id="guide" aria-labelledby="hPrinciple">
+    <div class="guide-grid">
+
+      <section class="card" id="secPrinciple" aria-labelledby="hPrinciple">
+        <h2 id="hPrinciple">계산 원리</h2>
+        <p class="sec-sub">이 계산기는 명목금리가 아니라 ‘내가 실제로 부담하는 금리’를 기준으로 상환 순서를 정해요. 아래 다섯 가지 규칙만 씁니다.</p>
+        <div class="prin">
+          <div class="prin-item">
+            <h3>1. 실부담 금리 — 회사·정부 지원금을 뺀 금리</h3>
+            <p>사내대출 이자지원이나 정부 이차보전이 있으면 명목금리보다 실제 부담이 낮아져요. <b>실부담 금리 = 명목 금리 − 회사·정부 지원(%p)</b>로 계산하고, 0% 아래로는 내려가지 않아요. 예를 들어 명목 5.0%에 회사 지원 3.2%p면 실부담은 1.8%예요.</p>
+            <span class="prin-formula">실부담 금리 = 명목금리 − 지원(%p)</span>
+          </div>
+          <div class="prin-item">
+            <h3>2. 월 이자 — 잔액 × 실부담 금리 ÷ 12</h3>
+            <p>12개월 동안 원금은 만기까지 그대로 있고, 매달 잔액에 실부담 금리의 12분의 1만큼 이자가 붙는다고 단순화했어요. 목돈은 지금 바로, 매달 추가 상환액은 매달 초에 추천 순서대로 갚는다고 가정합니다.</p>
+            <span class="prin-formula">월 이자 = 잔액 × 실부담 금리 ÷ 12</span>
+          </div>
+          <div class="prin-item">
+            <h3>3. 중도상환수수료는 연환산해서 순위에 반영</h3>
+            <p>중도상환수수료가 있으면 금리가 높아도 실제 이득은 줄어요. 수수료 부담을 <b>수수료율 × 12 ÷ 잔여 만기</b>로 1년치에 해당하는 %p로 연환산한 뒤, 실부담 금리에서 빼서 순위를 정해요. 예를 들어 수수료율 0.7%, 잔여 36개월이면 연 약 0.23%p 부담이에요. 수수료는 ‘상환 원금 × 수수료율’로 계산합니다.</p>
+            <span class="prin-formula">연환산 수수료(%p) = 수수료율 × 12 ÷ 잔여 만기(개월)</span>
+          </div>
+          <div class="prin-item">
+            <h3>4. 연 2.5% 예치 비교 기준 — 급하지 않은 대출은 만기 유지</h3>
+            <p>실부담 금리가 <b>연 2.5% 이하</b>(수수료 반영 시 그 이하)인 대출은 예금·파킹통장(연 2.5% 가정)에 돈을 두는 것보다 싸요. 이 대출은 상환 배정에서 빼고 ‘중도상환 비추천’으로 안내해요. 갚을 곳이 없어 남는 여유금도 연 2.5% 예치 이자로 계산합니다.</p>
+            <span class="prin-formula">실효 금리 ≤ 2.5% → 만기 유지가 유리</span>
+          </div>
+          <div class="prin-item">
+            <h3>5. 명목금리 기준과 나란히 비교</h3>
+            <p>같은 여유금을 ‘명목금리가 높은 순서’대로 갚았을 때와 ‘실부담 기준’으로 갚았을 때의 12개월 이득을 나란히 계산해 차이를 보여 드려요. 카드형 할부, 원리금균등분할상환처럼 매달 원금이 줄어드는 실제 상환 스케줄은 반영하지 않은 참고용 시뮬레이션입니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="secFaq" aria-labelledby="hFaq">
+        <h2 id="hFaq">자주 묻는 질문 (FAQ)</h2>
+        <p class="sec-sub">직장인이 가장 많이 묻는 상황을 모았어요.</p>
+        <div class="faq">
+          <details>
+            <summary>회사대출 1.5% 먼저 갚는 게 맞나요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">아니요. 실부담 금리가 1.5%라면 예금·파킹(연 2.5% 가정)에 돈을 두고 이자를 받는 쪽이 더 남아요. <b>연 2.5% 이하 대출은 급하게 갚지 말고 만기까지 유지</b>하세요. 대신 마이너스통장(5%대)이나 전세대출(4%대)처럼 실부담이 더 높은 대출부터 여유금을 넣는 게 유리해요.</p>
+          </details>
+          <details>
+            <summary>마이너스통장과 전세대출, 뭐부터 갚나요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">보통은 <b>실부담 금리가 높은 마이너스통장</b>이 먼저예요. 마통은 중도상환수수료가 없고 하루 단위로 이자가 붙어서 여유금이 생길 때마다 바로 갚을수록 이득이 커요. 전세대출은 중도상환수수료가 있는 경우가 있어 연환산 수수료를 뺀 ‘실효 금리’로 비교해야 합니다. 두 대출의 잔액·금리·수수료를 넣으면 계산기가 순서를 정해 드려요.</p>
+          </details>
+          <details>
+            <summary>중도상환수수료를 내고서라도 갚아야 하나요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">수수료를 1년치로 연환산해서 비교해 보세요. 예를 들어 신용대출 3,000만 원, 금리 6.5%, 수수료율 0.7%, 잔여 36개월이면 연환산 부담이 약 0.23%p라 실효 금리가 6.27%로 여전히 높아 <b>갚는 게 이득</b>이에요. 반대로 수수료가 크거나 잔여 만기가 짧으면 실효 금리가 2.5% 아래로 떨어질 수 있어요. 계산기의 ‘수수료 본전 회수’ 항목에서 몇 개월이면 수수료를 회수하는지도 확인할 수 있어요.</p>
+          </details>
+          <details>
+            <summary>입력한 대출 정보는 어디에 저장되나요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">서버로 전송되지 않아요. 입력한 잔액·금리 같은 값은 <b>이 브라우저(localStorage)에만 저장</b>되어 다음에 열어도 그대로 남아 있어요. 회원가입·로그인은 없고, 이름·계좌번호·주민등록번호 같은 정보는 입력하지 않습니다. 초기화 버튼을 누르거나 브라우저 기록을 지우면 저장된 값도 사라져요. 자세한 내용은 <a href="./privacy.html">개인정보처리방침</a>에서 확인할 수 있어요.</p>
+          </details>
+          <details>
+            <summary>계산 결과는 정확한가요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">참고용 시뮬레이션이에요. 12개월 동안 원금은 만기까지 유지, 금리 고정, 매달 초 추가 상환, 중도상환수수료는 상환 원금 × 수수료율 같은 단순화한 가정을 씁니다. 실제 은행의 일별 이자 계산, 우대금리 변동, 원금균등·원리금균등 상환 스케줄에 따라 결과가 조금 달라질 수 있으니 <b>최종 조건은 금융사 약정서</b>를 기준으로 확인하세요.</p>
+          </details>
+          <details>
+            <summary>실제 대출이 여러 개인데 다 넣을 수 있나요?<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>
+            <p class="faq-a">네, 개수 제한이 없어요. 위의 프리셋 칩(사내대출·마이너스통장·신생아특례·전세대출·신용대출·주담대)으로 빠르게 추가하거나, 각 대출의 이름·잔액·실부담 금리를 직접 고치면 돼요. 명목금리·회사·정부 지원·중도상환수수료·잔여 만기는 각 카드의 <b>상세 옵션</b>을 펼쳐 입력할 수 있어요.</p>
+          </details>
+        </div>
+      </section>
+
+    </div>
+  </article>
+
+  <!-- 광고 배너 삽입 위치 2 (FAQ 아래) -->
+  <!--
+    예) Google AdSense
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    예) 카카오 AdFit
+    <ins class="kakao_ad_area" style="display:none;" data-ad-unit="DAN-xxxxxxxxxxxxxxxx" data-ad-width="320" data-ad-height="100"></ins>
+    <script type="text/javascript" src="//t1.daumcdn.net/kas/static/ba.min.js" async></script>
+  -->
+
+  <footer class="foot">
+    <p class="disc">참고용 시뮬레이션이며 실제 상환 조건·우대금리·수수료는 금융사 약정서 기준입니다. 이 계산기는 투자·재무 자문이 아닙니다.</p>
+    <nav class="foot-links" aria-label="안내 링크">
+      <a href="./privacy.html#disclaimer">이용안내 · 면책고지</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="./privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="foot-copy">© 대출 상환 순서 계산기 · 데이터는 이 기기에만 저장돼요.</p>
+  </footer>
+</main>
+
+<div class="mini" id="miniBar" hidden>
+  <button type="button" class="mini-in" id="miniBtn" aria-label="결과 요약으로 이동">
+    <span class="mini-txt"><b id="miniVal">연 68.8만 원 절약</b><span id="miniSub">월 이자 35.2만 → 28.3만 원</span></span>
+    <span class="mini-go">결과 보기<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-up"></use></svg></span>
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ──────────── 상수 ──────────── */
+  var BENCH = 2.5;            // 예금·파킹 기준 금리 (%)
+  var HORIZON = 12;           // 시뮬레이션 기간 (개월)
+  var DEFAULT_LUMP = 1000;    // 만 원
+  var DEFAULT_MONTHLY = 50;   // 만 원
+
+  /* ──────────── 배포 설정 (공유 카드 워터마크에 자동 반영) ──────────── */
+  // ▼▼ 배포 도메인: https://rerewkd9-cell.github.io/loan-payoff-calc ▼▼
+  const SITE_URL = 'https://rerewkd9-cell.github.io/loan-payoff-calc';
+  // ▲▲ 배포 도메인 끝 ▲▲
+  const SITE_NAME = '대출 상환 순서 계산기';
+  function siteHost() {
+    var s = String(SITE_URL || '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/^www\./i, '');
+    return s || SITE_NAME;
+  }
+
+  var SEED_ORDER = ['seed1', 'seed2', 'seed3'];
+  var SEED_LOANS = {
+    seed1: { name: '사내대출', bal: 8000, nom: 5.0, sup: 3.2, rate: 1.8, fee: 0, mon: 120 },
+    seed2: { name: '일반/전세대출', bal: 5000, nom: 4.0, sup: 0, rate: 4.0, fee: 0, mon: 24 },
+    seed3: { name: '마이너스통장', bal: 1500, nom: 5.2, sup: 0, rate: 5.2, fee: 0, mon: 12 }
+  };
+
+  var PRESETS = [
+    { key: 'corp',     label: '사내대출',    name: '사내대출',      bal: 3000,  nom: 5.0, sup: 3.0, fee: 0,   mon: 60 },
+    { key: 'minus',    label: '마이너스통장', name: '마이너스통장',   bal: 1000,  nom: 5.5, sup: 0,   fee: 0,   mon: 12 },
+    { key: 'newborn',  label: '신생아특례',  name: '신생아특례대출', bal: 20000, nom: 2.4, sup: 0,   fee: 0,   mon: 240 },
+    { key: 'jeonse',   label: '전세대출',    name: '전세대출',      bal: 20000, nom: 4.2, sup: 0,   fee: 0,   mon: 24 },
+    { key: 'credit',   label: '신용대출',    name: '신용대출',      bal: 3000,  nom: 6.5, sup: 0,   fee: 0.7, mon: 36 },
+    { key: 'mortgage', label: '주담대',      name: '주담대',        bal: 30000, nom: 4.3, sup: 0,   fee: 1.2, mon: 300 }
+  ];
+
+  /* ──────────── 유틸 ──────────── */
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function round2(v) { return Math.round(v * 100) / 100; }
+  function toNum(v) {
+    var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '').trim());
+    return isFinite(n) ? n : 0;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+    });
+  }
+  function group(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtInputNum(v, comma) {
+    var r = Math.round((v || 0) * 100) / 100;
+    var parts = String(r).split('.');
+    if (comma) parts[0] = group(parseInt(parts[0], 10) || 0);
+    return parts.join('.');
+  }
+
+  function fmtMan(v) {
+    var a = Math.abs(v), sign = v < 0 ? '-' : '';
+    if (a < 0.05) return '0';
+    if (a >= 10000) {
+      var eok = Math.floor(a / 10000);
+      var rest = Math.round(a - eok * 10000);
+      if (rest >= 10000) { eok += 1; rest = 0; }
+      return sign + group(eok) + '억' + (rest > 0 ? ' ' + group(rest) + '만' : '');
+    }
+    if (a >= 100) return sign + group(Math.round(a)) + '만';
+    return sign + String(Math.round(a * 10 + 1e-6) / 10) + '만';
+  }
+  function fmtAmt(v) { return Math.abs(v) < 0.05 ? '0원' : fmtMan(v) + ' 원'; }
+  function fmtWon(v) {
+    var a = Math.abs(v);
+    if (a < 0.00005) return '0원';
+    return (v < 0 ? '-' : '') + group(a * 10000) + '원';
+  }
+  function fmtRate(r) {
+    var v = Math.round((r || 0) * 100) / 100;
+    if (Math.abs(v - Math.round(v)) < 1e-9) return v.toFixed(1) + '%';
+    return String(v) + '%';
+  }
+  function fmtPctp(v) {
+    var x = Math.round((v || 0) * 100) / 100;
+    return String(x) + '%p';
+  }
+  function bigParts(v) {
+    var neg = v < -0.05, a = Math.abs(v);
+    if (a < 0.05) return ['0', '원'];
+    if (a >= 10000) return [(neg ? '-' : '') + fmtMan(a), '원'];
+    if (a >= 100) return [(neg ? '-' : '') + group(Math.round(a)), '만 원'];
+    return [(neg ? '-' : '') + String(Math.round(a * 10 + 1e-6) / 10), '만 원'];
+  }
+
+  /* ──────────── 저장소 ──────────── */
+  var LS = (function () {
+    try { var t = '__lc_t'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); return window.localStorage; }
+    catch (e) { var m = {}; return { getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; }
+  })();
+  function lsGet(k) { try { var v = LS.getItem(k); return v === undefined ? null : v; } catch (e) { return null; } }
+  function lsSet(k, v) { try { LS.setItem(k, String(v)); } catch (e) {} }
+  function lsDel(k) { try { LS.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function loanKeys(id) {
+    return ['name', 'bal', 'nom', 'sup', 'rate', 'fee', 'mon'].map(function (k) { return 'loan.' + id + '.' + k; });
+  }
+  function saveLoan(id) {
+    var l = state.loans[id]; if (!l) return;
+    lsSet('loan.' + id + '.name', l.name);
+    lsSet('loan.' + id + '.bal', String(l.bal));
+    lsSet('loan.' + id + '.nom', String(l.nom));
+    lsSet('loan.' + id + '.sup', String(l.sup));
+    lsSet('loan.' + id + '.rate', String(l.rate));
+    lsSet('loan.' + id + '.fee', String(l.fee));
+    lsSet('loan.' + id + '.mon', String(l.mon));
+  }
+  function removeLoanKeys(id) { loanKeys(id).forEach(lsDel); }
+  function saveOrder() { lsSet('loan.order', JSON.stringify(state.order)); }
+
+  /* ──────────── 상태 ──────────── */
+  var state = null;
+  var model = null;
+  var advOpen = {};
+  var lastDeleted = null;
+  var toastTimer = 0;
+  var resetArmed = false;
+  var resetTimer = 0;
+
+  function cloneLoan(l) { return { name: l.name, bal: l.bal, nom: l.nom, sup: l.sup, rate: l.rate, fee: l.fee, mon: l.mon }; }
+  function freshState() {
+    var st = { order: SEED_ORDER.slice(), loans: {}, lump: DEFAULT_LUMP, monthly: DEFAULT_MONTHLY };
+    SEED_ORDER.forEach(function (id) { st.loans[id] = cloneLoan(SEED_LOANS[id]); });
+    return st;
+  }
+  function loadState() {
+    var orderRaw = lsGet('loan.order');
+    var st = { order: [], loans: {}, lump: DEFAULT_LUMP, monthly: DEFAULT_MONTHLY };
+    if (orderRaw === null) {
+      // 첫 실행: 예시 대출·여유금을 한 번만 저장 (이미 저장된 값은 절대 덮어쓰지 않음)
+      var f = freshState();
+      state = f;
+      saveOrder();
+      f.order.forEach(saveLoan);
+      lsSet('budget.lump', String(f.lump));
+      lsSet('budget.monthly', String(f.monthly));
+      return f;
+    }
+    try { st.order = JSON.parse(orderRaw); } catch (e) { st.order = []; }
+    if (!Array.isArray(st.order)) st.order = [];
+    st.order = st.order.filter(function (id, i, arr) {
+      return typeof id === 'string' && arr.indexOf(id) === i;
+    });
+    st.order.forEach(function (id) {
+      var g = function (k, d) { var v = lsGet('loan.' + id + '.' + k); return v === null ? d : v; };
+      var nom = clamp(toNum(g('nom', 0)), 0, 100);
+      var sup = clamp(toNum(g('sup', 0)), 0, 100);
+      var rate = lsGet('loan.' + id + '.rate');
+      rate = rate === null ? round2(Math.max(0, nom - sup)) : clamp(toNum(rate), 0, 100);
+      st.loans[id] = {
+        name: String(g('name', '')),
+        bal: Math.max(0, toNum(g('bal', 0))),
+        nom: nom, sup: sup, rate: rate,
+        fee: clamp(toNum(g('fee', 0)), 0, 100),
+        mon: clamp(Math.round(toNum(g('mon', 0))), 0, 600)
+      };
+    });
+    var lv = lsGet('budget.lump'); if (lv !== null) st.lump = clamp(toNum(lv), 0, 1e7);
+    var mv = lsGet('budget.monthly'); if (mv !== null) st.monthly = clamp(toNum(mv), 0, 1e6);
+    return st;
+  }
+  function persistAll() {
+    saveOrder();
+    state.order.forEach(saveLoan);
+    lsSet('budget.lump', String(state.lump));
+    lsSet('budget.monthly', String(state.monthly));
+  }
+
+  /* ──────────── 계산 엔진 ──────────── */
+  function loanDerived(l) {
+    var rate = clamp(toNum(l.rate), 0, 100);
+    var nom = Math.max(0, toNum(l.nom));
+    var sup = Math.max(0, toNum(l.sup));
+    var mon = Math.max(0, toNum(l.mon));
+    var fee = Math.max(0, toNum(l.fee));
+    var drag = mon > 0 ? (12 * fee / mon) : 0;   // 수수료 연환산 부담 (%p)
+    var adj = rate - drag;                        // 순 절약 효과 (실효 금리)
+    var keep = adj <= BENCH + 1e-9;
+    var note = '';
+    if (sup > 0) {
+      note = '명목 ' + fmtRate(nom) + ' − 지원 ' + fmtPctp(sup) + ' = 실부담 ' + fmtRate(rate);
+    } else if (Math.abs(nom - rate) > 0.001) {
+      note = '실부담 = 명목 ' + fmtRate(nom) + ' − 지원 ' + fmtPctp(sup) + ' → ' + fmtRate(rate);
+    }
+    var meta = '수수료 ' + fmtRate(fee) + ' · 잔여 ' + group(Math.round(mon)) + '개월';
+    var advnote;
+    if (fee > 0) {
+      advnote = '수수료 부담 연환산 ' + fmtRate(drag) + 'p → 실효 ' + fmtRate(adj)
+        + (keep ? ' (연 ' + fmtRate(BENCH) + ' 이하라 중도상환 비추천)' : ' 으로 순위에 반영');
+    } else {
+      advnote = '실부담 = 명목 − 지원 (자동 계산) · 수수료 없음';
+    }
+    return { rate: rate, nom: nom, sup: sup, mon: mon, fee: fee, drag: drag, adj: adj, keep: keep, note: note, meta: meta, advnote: advnote };
+  }
+
+  function keepReason(m) {
+    if (m.rate <= BENCH + 1e-9) {
+      return '실부담 ' + fmtRate(m.rate) + '는 예금·파킹(연 ' + fmtRate(BENCH) + ')보다 싸서 만기 유지가 유리해요!';
+    }
+    return '수수료 부담(연 ' + fmtRate(m.drag) + 'p)을 빼면 실효 ' + fmtRate(m.adj) + '라 예금·파킹보다 낮아요. 만기 유지가 유리해요!';
+  }
+
+  /* 12개월 시뮬레이션. loans: [{id, bal, rate, fee, ...}], order: 우선순위 id 배열 */
+  function simulate(loans, order, lump, monthly, skipKeep) {
+    var byId = {}, bal = {}, alloc = {}, i, id;
+    for (i = 0; i < loans.length; i++) {
+      id = loans[i].id;
+      byId[id] = loans[i];
+      bal[id] = Math.max(0, toNum(loans[i].bal));
+      alloc[id] = { lump: 0, monthly: 0, count: 0, per: 0 };
+    }
+    function isActive(x) { return skipKeep ? (loanDerived(byId[x]).adj > BENCH + 1e-9) : true; }
+    function feeOf(x, amt) { return amt * Math.max(0, toNum(byId[x].fee)) / 100; }
+
+    var fees = 0, idleUnits = 0, idleMonthly = 0;
+    var rem = Math.max(0, toNum(lump));
+    for (i = 0; i < order.length && rem > 1e-9; i++) {
+      id = order[i];
+      if (!isActive(id)) continue;
+      var pay = Math.min(rem, bal[id]);
+      if (pay > 1e-9) { bal[id] -= pay; rem -= pay; alloc[id].lump += pay; fees += feeOf(id, pay); }
+    }
+    var leftover = rem;
+    idleUnits += leftover * HORIZON;
+
+    var now = 0;
+    for (i = 0; i < loans.length; i++) now += Math.max(0, toNum(loans[i].bal)) * Math.max(0, toNum(loans[i].rate)) / 1200;
+    var afterLump = 0;
+    for (i = 0; i < loans.length; i++) afterLump += bal[loans[i].id] * Math.max(0, toNum(loans[i].rate)) / 1200;
+
+    var monthInterest = [], cumSaved = [], total = 0, cs = 0, t;
+    for (t = 1; t <= HORIZON; t++) {
+      var r = Math.max(0, toNum(monthly));
+      for (i = 0; i < order.length && r > 1e-9; i++) {
+        id = order[i];
+        if (!isActive(id)) continue;
+        var p = Math.min(r, bal[id]);
+        if (p > 1e-9) { bal[id] -= p; r -= p; alloc[id].monthly += p; alloc[id].count += 1; if (p > alloc[id].per) alloc[id].per = p; fees += feeOf(id, p); }
+      }
+      if (r > 1e-9) { idleUnits += r * (HORIZON + 1 - t); idleMonthly += r; }
+      var it = 0;
+      for (i = 0; i < loans.length; i++) it += bal[loans[i].id] * Math.max(0, toNum(loans[i].rate)) / 1200;
+      monthInterest.push(it);
+      total += it;
+      cs += (now - it);
+      cumSaved.push(cs);
+    }
+
+    var saved = now * HORIZON - total;
+    var net = saved - fees;
+    var idleIncome = idleUnits * BENCH / 1200;
+    var payback = null;
+    if (fees <= 1e-9) payback = 0;
+    else { for (i = 0; i < cumSaved.length; i++) { if (cumSaved[i] >= fees - 1e-9) { payback = i + 1; break; } } }
+    return {
+      now: now, afterLump: afterLump, after1y: monthInterest[HORIZON - 1] || now,
+      monthInterest: monthInterest, cumSaved: cumSaved, totalInterest: total,
+      saved: saved, fees: fees, net: net, idleIncome: idleIncome, benefit: net + idleIncome,
+      idleMonthly: idleMonthly, leftover: leftover, alloc: alloc, finalBal: bal, payback: payback
+    };
+  }
+
+  function computeModel(st) {
+    var loans = [], meta = {}, i, id;
+    for (i = 0; i < st.order.length; i++) {
+      id = st.order[i];
+      var l = st.loans[id]; if (!l) continue;
+      loans.push({ id: id, idx: i, name: l.name, bal: l.bal, nom: l.nom, sup: l.sup, rate: l.rate, fee: l.fee, mon: l.mon });
+      meta[id] = loanDerived(l);
+    }
+    var withBal = loans.filter(function (x) { return Math.max(0, toNum(x.bal)) > 0.0001; });
+    var realOrder = withBal.slice().sort(function (a, b) {
+      var ma = meta[a.id], mb = meta[b.id];
+      return (mb.adj - ma.adj) || (mb.rate - ma.rate) || (b.bal - a.bal) || (a.idx - b.idx);
+    }).map(function (x) { return x.id; });
+    var nomOrder = withBal.slice().sort(function (a, b) {
+      var ma = meta[a.id], mb = meta[b.id];
+      return (mb.nom - ma.nom) || (mb.rate - ma.rate) || (b.bal - a.bal) || (a.idx - b.idx);
+    }).map(function (x) { return x.id; });
+    var real = simulate(loans, realOrder, st.lump, st.monthly, true);
+    var nom = simulate(loans, nomOrder, st.lump, st.monthly, false);
+    return { order: st.order.slice(), loanMap: st.loans, loans: loans, meta: meta, realOrder: realOrder, nomOrder: nomOrder, real: real, nom: nom, lump: st.lump, monthly: st.monthly };
+  }
+
+  /* ──────────── 문장 만들기 ──────────── */
+  function allocParts(a) {
+    var parts = [];
+    if (a.lump > 0.004) parts.push('목돈 ' + fmtAmt(a.lump));
+    if (a.monthly > 0.004) {
+      if (a.count > 0 && Math.abs(a.monthly - a.per * a.count) < 0.02) parts.push('매달 ' + fmtAmt(a.per) + ' × ' + a.count + '개월');
+      else parts.push('매달 추가 ' + fmtAmt(a.monthly) + ' (' + a.count + '개월)');
+    }
+    return parts;
+  }
+  function allocSentence(l, m, a, fin) {
+    if (m.keep) return keepReason(m);
+    var parts = allocParts(a);
+    if (!parts.length) return '잔액 ' + fmtAmt(l.bal) + ' · 아직 배정 없음';
+    if (fin <= 0.01) return parts.join(' + ') + ' → 완납';
+    return parts.join(' + ') + ' 상환 → 잔액 ' + fmtAmt(fin);
+  }
+  function paybackText(r) {
+    if (r.fees <= 0.005) return '수수료 없음 · 바로 이득';
+    if (r.payback === null) return '12개월 안에 회수 어려움';
+    return '약 ' + r.payback + '개월이면 본전';
+  }
+
+  function comparisonCopy(m) {
+    var r = m.real, n = m.nom, ro = m.realOrder, no = m.nomOrder;
+    var diff = r.benefit - n.benefit;
+    var out = { head: '', detail: '', tip: '', diff: diff };
+    if (!ro.length) return out;
+    var i = 0;
+    while (i < ro.length && ro[i] === no[i]) i++;
+    var hasDiv = i < ro.length;
+    var a = hasDiv ? no[i] : null, b = hasDiv ? ro[i] : null;
+    var la = hasDiv ? m.loanMap[a] : null, ma = hasDiv ? m.meta[a] : null;
+    var lb = hasDiv ? m.loanMap[b] : null, mb = hasDiv ? m.meta[b] : null;
+    var na = la ? (la.name || '대출') : '', nb = lb ? (lb.name || '대출') : '';
+    var kept = ro.filter(function (id) { return m.meta[id].keep; });
+
+    if (diff >= 0.5) out.head = '실부담 기준이 연 ' + fmtAmt(diff) + ' 더 아껴요';
+    else if (diff < -0.004) out.head = '지금 조건에선 명목 기준이 연 ' + fmtAmt(-diff) + ' 더 커요';
+    else if (hasDiv) out.head = '명목 ' + (i + 1) + '순위는 ' + na + ', 실부담 ' + (i + 1) + '순위는 ' + nb;
+    else out.head = '명목금리와 실부담, 갚는 순서가 같아요';
+
+    var bits = [];
+    if (hasDiv) {
+      bits.push('명목금리만 보면 ' + na + '(' + fmtRate(ma.nom) + ') → ' + nb + '(' + fmtRate(mb.nom) + ') 순서지만, 실부담은 ' + nb + '(' + fmtRate(mb.rate) + ') → ' + na + '(' + fmtRate(ma.rate) + ') 순서예요.');
+      if (ma.sup > 0) bits.push(na + ' 쪽은 회사·정부 지원 ' + fmtPctp(ma.sup) + '를 빼면 실부담 ' + fmtRate(ma.rate) + '예요.');
+      if (ma.keep) bits.push('그래서 실부담 기준에선 중도상환 비추천(만기 유지) 대상이에요.');
+    } else if (kept.length) {
+      var knames = kept.map(function (id) { return m.loanMap[id].name || '대출'; }).join(', ');
+      bits.push('순서는 같지만 실부담 기준은 연 ' + fmtRate(BENCH) + ' 이하 대출(' + knames + ')을 상환 배정에서 빼고, 그 돈을 연 ' + fmtRate(BENCH) + ' 예금에 둔 이자로 계산해요.');
+    }
+    if (diff > 0.004 && diff < 0.5) {
+      var tiny = '지금 여유금에선 차이가 연 ' + fmtWon(diff) + '뿐이에요.';
+      var pre = 0;
+      for (var k = 0; k < i; k++) pre += Math.max(0, toNum(m.loanMap[ro[k]].bal));
+      if (hasDiv && pre > 0) {
+        tiny += ' 목돈이 ' + fmtAmt(pre) + '을 넘어 다음 순번으로 넘어가면 명목 기준은 ' + na + ' 쪽으로, 실부담 기준은 ' + nb + ' 쪽으로 여유금이 가서 차이가 벌어져요.';
+      }
+      bits.push(tiny);
+    }
+    out.detail = bits.join(' ');
+    return out;
+  }
+
+  function buildSummaryText(m) {
+    var r = m.real, lines = [];
+    lines.push('🧮 대출 상환 순서 (실부담 금리 기준)');
+    lines.push('');
+    if (!m.realOrder.length) lines.push('대출을 추가하면 추천 순서를 계산해 드려요.');
+    for (var i = 0; i < m.realOrder.length; i++) {
+      var id = m.realOrder[i], l = m.loanMap[id], mm = m.meta[id], a = r.alloc[id], fin = r.finalBal[id];
+      var head = (i + 1) + '순위 · ' + (l.name || '대출') + ' (실부담 ' + fmtRate(mm.rate);
+      if (Math.abs(mm.nom - mm.rate) > 0.001) head += ', 명목 ' + fmtRate(mm.nom) + (mm.sup > 0 ? ' − 지원 ' + fmtPctp(mm.sup) : '');
+      head += ' · 잔액 ' + fmtAmt(Math.max(0, toNum(l.bal))) + ')';
+      if (mm.keep) head += ' ⚠️ 중도상환 비추천';
+      lines.push(head);
+      lines.push('  → ' + allocSentence(l, mm, a, fin));
+    }
+    lines.push('');
+    lines.push('• 월 이자: ' + fmtAmt(r.now) + ' → 1년 뒤 ' + fmtAmt(r.after1y));
+    lines.push('• 12개월 이자 절감: ' + fmtAmt(r.saved) + ' / 수수료 ' + fmtAmt(r.fees) + ' → 순 절약 ' + fmtAmt(r.net));
+    if (r.leftover > 0.05) lines.push('• 남는 여유금: ' + fmtAmt(r.leftover) + ' (연 ' + fmtRate(BENCH) + ' 예치 이자 ' + fmtAmt(r.idleIncome) + ')');
+    if (r.fees > 0.005) lines.push('• 수수료 본전 회수: ' + paybackText(r));
+    var cmp = comparisonCopy(m);
+    if (cmp.head) lines.push('• ' + cmp.head);
+    lines.push('• 실부담 = 명목금리 − 회사·정부 지원');
+    lines.push('• 참고용 시뮬레이션 · 금융사 약정서 기준');
+    return lines.join('\n');
+  }
+
+  /* ──────────── 렌더: 대출 카드 ──────────── */
+  function loanCardHTML(id) {
+    var l = state.loans[id], d = loanDerived(l);
+    var open = !!advOpen[id];
+    return '<article class="loan" id="loan-' + esc(id) + '" data-id="' + esc(id) + '">' +
+      '<div class="loan-top">' +
+        '<label class="f f-grow"><span class="f-lab">대출 이름</span>' +
+          '<input class="f-in" data-k="name" type="text" value="' + esc(l.name || '') + '" maxlength="24" autocomplete="off" placeholder="예: 신용대출"></label>' +
+        '<button type="button" class="del" data-act="del" aria-label="' + esc((l.name || '대출') + ' 삭제') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg></button>' +
+      '</div>' +
+      '<div class="grid2">' +
+        '<label class="f"><span class="f-lab">잔액 (만 원)</span>' +
+          '<input class="f-in num" data-k="bal" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtInputNum(l.bal, true)) + '"></label>' +
+        '<label class="f"><span class="f-lab">실부담 금리 (%)</span>' +
+          '<input class="f-in num" data-k="rate" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtInputNum(l.rate, false)) + '"></label>' +
+      '</div>' +
+      '<p class="f-note" data-role="note"' + (d.note ? '' : ' hidden') + '>' + esc(d.note) + '</p>' +
+      '<button type="button" class="adv-btn" data-act="adv" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="adv-' + esc(id) + '">' +
+        '<span>상세 옵션</span><span class="adv-meta" data-role="meta">' + esc(d.meta) + '</span>' +
+        '<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>' +
+      '</button>' +
+      '<div class="adv" id="adv-' + esc(id) + '"' + (open ? '' : ' hidden') + '>' +
+        '<div class="grid2">' +
+          '<label class="f"><span class="f-lab">명목금리 (%)</span>' +
+            '<input class="f-in num" data-k="nom" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtInputNum(l.nom, false)) + '"></label>' +
+          '<label class="f"><span class="f-lab">회사·정부 지원 (%p)</span>' +
+            '<input class="f-in num" data-k="sup" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtInputNum(l.sup, false)) + '"></label>' +
+          '<label class="f"><span class="f-lab">중도상환수수료 (%)</span>' +
+            '<input class="f-in num" data-k="fee" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtInputNum(l.fee, false)) + '"></label>' +
+          '<label class="f"><span class="f-lab">잔여 만기 (개월)</span>' +
+            '<input class="f-in num" data-k="mon" type="text" inputmode="numeric" autocomplete="off" value="' + esc(fmtInputNum(l.mon, true)) + '"></label>' +
+        '</div>' +
+        '<p class="adv-note" data-role="advnote">' + esc(d.advnote) + '</p>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderLoanList() {
+    var html = '';
+    for (var i = 0; i < state.order.length; i++) html += loanCardHTML(state.order[i]);
+    if (!state.order.length) html = '<p class="loan-empty">대출이 없어요. 위 칩을 눌러 추가해 보세요.</p>';
+    $('loanList').innerHTML = html;
+  }
+
+  function renderChips() {
+    var html = '';
+    for (var i = 0; i < PRESETS.length; i++) {
+      var p = PRESETS[i];
+      html += '<button type="button" class="chip" data-preset="' + esc(p.key) + '" aria-label="' + esc(p.label) + ' 추가">' +
+        '<svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>' + esc(p.label) + '</button>';
+    }
+    $('presetChips').innerHTML = html;
+  }
+
+  function updateCardHints(id) {
+    var card = document.getElementById('loan-' + id); if (!card) return;
+    var l = state.loans[id]; if (!l) return;
+    var d = loanDerived(l);
+    if (!card.querySelector) return;
+    var note = card.querySelector('[data-role="note"]');
+    if (note) { note.textContent = d.note; note.hidden = !d.note; }
+    var meta = card.querySelector('[data-role="meta"]'); if (meta) meta.textContent = d.meta;
+    var an = card.querySelector('[data-role="advnote"]'); if (an) an.textContent = d.advnote;
+    var del = card.querySelector('[data-act="del"]'); if (del) del.setAttribute('aria-label', (l.name || '대출') + ' 삭제');
+  }
+
+  /* ──────────── 렌더: 결과 ──────────── */
+  function renderHero(m) {
+    var r = m.real;
+    var bp = bigParts(r.saved > 0.05 ? r.net : 0);
+    $('heroBig').textContent = bp[0];
+    $('heroUnit').textContent = bp[1];
+
+    if (r.now <= 0.0001) {
+      $('heroLine').innerHTML = '대출 잔액과 금리를 입력하면 <b>월 이자</b>가 계산돼요.';
+    } else if (r.saved <= 0.05) {
+      $('heroLine').innerHTML = '월 이자 <b>' + esc(fmtAmt(r.now)) + '</b> · 여유금을 넣으면 줄어드는 만큼 보여 드려요.';
+    } else {
+      $('heroLine').innerHTML = '월 이자 ' + esc(fmtAmt(r.now)) + ' → 1년 뒤 <b>' + esc(fmtAmt(r.after1y)) + '</b>';
+    }
+
+    var out = [];
+    if (!m.realOrder.length) {
+      out.push('<li class="rk-empty">대출을 추가하면 추천 순서가 여기에 나와요.</li>');
+    }
+    for (var i = 0; i < m.realOrder.length; i++) {
+      var id = m.realOrder[i], l = m.loanMap[id], mm = m.meta[id], a = r.alloc[id], fin = r.finalBal[id];
+      var sub;
+      if (mm.keep) {
+        sub = '<span class="rk-tag"><svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>중도상환 비추천</span>' + esc(keepReason(mm));
+      } else {
+        var parts = allocParts(a);
+        if (!parts.length) sub = '잔액 ' + esc(fmtAmt(Math.max(0, toNum(l.bal)))) + ' · 여유금을 늘리면 여기로 배정돼요';
+        else if (fin <= 0.01) sub = esc(parts.join(' + ')) + ' → 완납';
+        else sub = esc(parts.join(' + ')) + ' 상환 · 잔액 ' + esc(fmtAmt(fin));
+      }
+      out.push('<li class="rk' + (mm.keep ? ' is-keep' : '') + '">' +
+        '<span class="rk-no">' + (i + 1) + '</span>' +
+        '<div class="rk-body"><div class="rk-top"><span class="rk-name">' + esc(l.name || '이름 없는 대출') + '</span>' +
+        '<span class="rk-rate">' + esc(fmtRate(mm.rate)) + '</span></div>' +
+        '<p class="rk-sub">' + sub + '</p></div></li>');
+    }
+    $('heroRank').innerHTML = out.join('');
+
+    // 여유금이 남았을 때 안내
+    var noteHtml = '';
+    if (r.leftover > 0.05) {
+      noteHtml = '여유금 <b>' + esc(fmtAmt(r.leftover)) + '</b>은 갚을 대출이 없어 남아요.';
+      var keeps = m.realOrder.filter(function (x) { return m.meta[x].keep; });
+      if (keeps.length) {
+        var km = m.meta[keeps[0]];
+        var gain = r.leftover * (BENCH - km.rate) / 100;
+        if (gain > 0.005) noteHtml += ' 연 ' + esc(fmtRate(BENCH)) + ' 예금·파킹에 두면 연 ' + esc(fmtAmt(r.leftover * BENCH / 100)) + ' 이자 — 실부담 ' + esc(fmtRate(km.rate)) + '인 ' + esc(m.loanMap[keeps[0]].name || '대출') + '을 조기 상환할 때보다 연 ' + esc(fmtAmt(gain)) + ' 더 유리해요.';
+        else noteHtml += ' 예금·파킹에 두고 만기까지 쓰는 게 좋아요.';
+      }
+    } else if (r.idleMonthly > 0.05) {
+      noteHtml = '추천 대출을 다 갚아서 남은 매달 추가 상환액 <b>' + esc(fmtAmt(r.idleMonthly)) + '</b>은 예금·파킹에 모으면 이자가 돼요.';
+    }
+    var noteEl = $('heroNote');
+    noteEl.innerHTML = noteHtml;
+    noteEl.hidden = !noteHtml;
+  }
+
+  function renderChart(m) {
+    var r = m.real, now = r.now;
+    var max = Math.max(now, r.afterLump, r.after1y, 0.0001);
+    var W = 360, rowH = 54;
+    function row(y, lab, val, cls, labCls) {
+      var w = clamp(val / max, 0, 1) * W;
+      return '<text class="' + labCls + '" x="0" y="' + (y + 13) + '">' + esc(lab) + '</text>' +
+        '<text class="c-val" x="' + W + '" y="' + (y + 14) + '" text-anchor="end">' + esc(fmtAmt(val)) + '</text>' +
+        '<rect class="c-track" x="0" y="' + (y + 22) + '" width="' + W + '" height="12" rx="6"></rect>' +
+        '<rect class="' + cls + '" x="0" y="' + (y + 22) + '" width="' + (w < 1.5 ? 0 : w).toFixed(1) + '" height="12" rx="6"></rect>';
+    }
+    $('chartSvg').setAttribute('viewBox', '0 0 ' + W + ' ' + (rowH * 3));
+    $('chartSvg').innerHTML =
+      row(0, '현재 월 이자', now, 'c-now', 'c-lab') +
+      row(rowH, '목돈 바로 상환 후', r.afterLump, 'c-lump', 'c-lab') +
+      row(rowH * 2, '1년 후 (매달 추가 반영)', r.after1y, 'c-final', 'c-lab-b');
+    $('chartSvg').setAttribute('aria-label', '현재 월 이자 ' + fmtAmt(now) + ', 목돈 상환 직후 ' + fmtAmt(r.afterLump) + ', 1년 후 ' + fmtAmt(r.after1y));
+    var sub;
+    if (now <= 0.0001) sub = '대출 잔액과 금리를 입력하면 월 이자가 계산돼요.';
+    else if (r.saved <= 0.05) sub = '여유금을 넣으면 줄어드는 월 이자를 보여 드려요.';
+    else sub = '1년 뒤 월 이자는 지금보다 ' + fmtAmt(now - r.after1y) + ' (' + Math.round((now - r.after1y) / now * 100) + '%) 줄어요.';
+    $('chartSub').textContent = sub;
+  }
+
+  function cmpColHTML(order, mode, m) {
+    var out = '';
+    for (var i = 0; i < order.length; i++) {
+      var id = order[i], l = m.loanMap[id], mm = m.meta[id];
+      var rateTxt = mode === 'nom' ? fmtRate(mm.nom) : fmtRate(mm.rate);
+      var flag = '';
+      if (mode === 'real' && mm.keep) {
+        flag = '<span class="cmp-flag" title="중도상환 비추천"><svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg></span>';
+      }
+      out += '<li><span class="cmp-n">' + (i + 1) + '</span><span class="cmp-name">' + esc(l.name || '대출') + '</span>' + flag +
+        '<span class="cmp-rate">' + esc(rateTxt) + '</span></li>';
+    }
+    return out || '<li><span class="cmp-name">대출 없음</span></li>';
+  }
+
+  function renderComparison(m) {
+    $('cmpNomList').innerHTML = cmpColHTML(m.nomOrder, 'nom', m);
+    $('cmpRealList').innerHTML = cmpColHTML(m.realOrder, 'real', m);
+    $('cmpNomSum').textContent = fmtAmt(m.nom.benefit);
+    $('cmpRealSum').textContent = fmtAmt(m.real.benefit);
+    var c = comparisonCopy(m);
+    $('cmpHead').textContent = c.head;
+    var d = c.detail + (c.tip ? ' ' + c.tip : '');
+    $('cmpDetail').textContent = d;
+    $('cmpDetail').hidden = !d;
+    $('cmpHead').hidden = !c.head;
+  }
+
+  function renderStats(m) {
+    var r = m.real, rows = [];
+    rows.push(['현재 월 이자', fmtAmt(r.now), 0]);
+    rows.push(['목돈 상환 직후 월 이자', fmtAmt(r.afterLump), 0]);
+    rows.push(['1년 후 월 이자', fmtAmt(r.after1y), 0]);
+    rows.push(['12개월 이자 절감', fmtAmt(r.saved), 0]);
+    rows.push(['중도상환수수료 (예상)', fmtAmt(r.fees), 0]);
+    rows.push(['12개월 순 절약', fmtAmt(r.net), 1]);
+    rows.push(['수수료 본전 회수', paybackText(r), 0]);
+    if (r.leftover > 0.05) rows.push(['남는 여유금', fmtAmt(r.leftover), 0]);
+    if (r.idleMonthly > 0.05 && r.leftover <= 0.05) rows.push(['배정 못 한 매달 추가액', fmtAmt(r.idleMonthly), 0]);
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<div class="st' + (rows[i][2] ? ' st-key' : '') + '"><dt>' + esc(rows[i][0]) + '</dt><dd>' + esc(rows[i][1]) + '</dd></div>';
+    }
+    $('statList').innerHTML = html;
+  }
+
+  function renderMini(m) {
+    var r = m.real;
+    var savedTxt = r.saved > 0.05 ? fmtAmt(r.net) : '0원';
+    $('miniVal').textContent = '연 ' + savedTxt + ' 절약';
+    $('miniSub').textContent = '월 이자 ' + fmtMan(r.now) + ' → ' + fmtMan(r.after1y) + ' 원';
+  }
+
+  /* ──────────── 상태 변경 ──────────── */
+  function recompute() {
+    model = computeModel(state);
+    renderHero(model);
+    renderChart(model);
+    renderComparison(model);
+    renderStats(model);
+    renderMini(model);
+  }
+
+  function syncBudgetInputs(active) {
+    var ln = $('lumpNum'), lr = $('lumpRange'), mn = $('monNum'), mr = $('monRange');
+    if (active !== 'lumpNum') ln.value = fmtInputNum(state.lump, true);
+    if (active !== 'lumpRange') lr.value = clamp(state.lump, 0, 10000);
+    if (active !== 'monNum') mn.value = fmtInputNum(state.monthly, true);
+    if (active !== 'monRange') mr.value = clamp(state.monthly, 0, 300);
+  }
+
+  function setBudget(which, val, active) {
+    if (which === 'lump') state.lump = clamp(toNum(val), 0, 1e7);
+    else state.monthly = clamp(toNum(val), 0, 1e6);
+    lsSet('budget.' + which, String(state[which]));
+    syncBudgetInputs(active || '');
+    recompute();
+  }
+
+  function syncDerivedInputs(id, srcKey) {
+    var card = document.getElementById('loan-' + id); if (!card || !card.querySelector) return;
+    var l = state.loans[id]; if (!l) return;
+    if (srcKey === 'nom' || srcKey === 'sup') {
+      var rEl = card.querySelector('[data-k="rate"]');
+      if (rEl && document.activeElement !== rEl) rEl.value = fmtInputNum(l.rate, false);
+    } else if (srcKey === 'rate') {
+      var nEl = card.querySelector('[data-k="nom"]');
+      if (nEl && document.activeElement !== nEl) nEl.value = fmtInputNum(l.nom, false);
+    }
+  }
+
+  function applyLoanField(id, k, raw, srcKey) {
+    var l = state.loans[id]; if (!l) return;
+    if (k === 'name') { l.name = String(raw == null ? '' : raw).slice(0, 24); saveLoan(id); recompute(); return; }
+    var v = toNum(raw); if (v < 0) v = 0;
+    if (k === 'bal') l.bal = clamp(v, 0, 1e7);
+    else if (k === 'fee') l.fee = clamp(v, 0, 100);
+    else if (k === 'mon') l.mon = clamp(Math.round(v), 0, 600);
+    else if (k === 'nom') { l.nom = clamp(v, 0, 100); l.rate = round2(Math.max(0, l.nom - l.sup)); }
+    else if (k === 'sup') { l.sup = clamp(v, 0, 100); l.rate = round2(Math.max(0, l.nom - l.sup)); }
+    else if (k === 'rate') { l.rate = clamp(v, 0, 100); l.nom = round2(l.rate + l.sup); }
+    else return;
+    saveLoan(id);
+    syncDerivedInputs(id, srcKey || k);
+    updateCardHints(id);
+    recompute();
+  }
+
+  function newId() {
+    var id;
+    do { id = 'l' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); } while (state.loans[id]);
+    return id;
+  }
+
+  function addPreset(key) {
+    var p = null;
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].key === key) p = PRESETS[i];
+    if (!p) return null;
+    var base = p.name, nm = base, n = 2;
+    var used = {};
+    state.order.forEach(function (id) { used[(state.loans[id].name || '').trim()] = 1; });
+    while (used[nm]) { nm = base + ' ' + n; n++; }
+    var id = newId();
+    state.order.push(id);
+    state.loans[id] = { name: nm, bal: p.bal, nom: p.nom, sup: p.sup, rate: round2(Math.max(0, p.nom - p.sup)), fee: p.fee, mon: p.mon };
+    saveLoan(id);
+    saveOrder();
+    renderLoanList();
+    recompute();
+    var el = document.getElementById('loan-' + id);
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    return id;
+  }
+
+  function deleteLoan(id) {
+    var idx = state.order.indexOf(id); if (idx < 0) return;
+    var l = state.loans[id];
+    lastDeleted = { id: id, loan: cloneLoan(l), idx: idx };
+    state.order.splice(idx, 1);
+    delete state.loans[id];
+    removeLoanKeys(id);
+    saveOrder();
+    renderLoanList();
+    recompute();
+    showToast('‘' + (l.name || '대출') + '’ 삭제했어요', { action: '되돌리기', fn: undoDelete, ms: 6000 });
+  }
+
+  function undoDelete() {
+    if (!lastDeleted) return;
+    var d = lastDeleted; lastDeleted = null;
+    var idx = Math.min(d.idx, state.order.length);
+    state.order.splice(idx, 0, d.id);
+    state.loans[d.id] = d.loan;
+    saveLoan(d.id);
+    saveOrder();
+    renderLoanList();
+    recompute();
+    showToast('삭제를 되돌렸어요');
+  }
+
+  function resetAll() {
+    var old = state.order.slice();
+    old.forEach(removeLoanKeys);
+    lastDeleted = null;
+    advOpen = {};
+    state = freshState();
+    persistAll();
+    renderLoanList();
+    syncBudgetInputs('');
+    recompute();
+    showToast('예시 대출과 여유금으로 되돌렸어요');
+  }
+
+  /* ──────────── 토스트 ──────────── */
+  function showToast(msg, opts) {
+    opts = opts || {};
+    var el = $('toast');
+    el.innerHTML = '<span>' + esc(msg) + '</span>' + (opts.action ? ' <button type="button" id="toastAct">' + esc(opts.action) + '</button>' : '');
+    el.classList.add('on');
+    var act = document.getElementById('toastAct');
+    if (act && opts.fn) act.addEventListener('click', function () { hideToast(); opts.fn(); });
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, opts.ms || 2600);
+  }
+  function hideToast() { var el = $('toast'); if (el) el.classList.remove('on'); }
+
+  /* ──────────── 복사 / 카드 저장 ──────────── */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try { ta.focus(); ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0, text.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  }
+
+  function copySummary() {
+    var text = buildSummaryText(model);
+    var fb = $('copyFallback');
+    fb.value = text;
+    fb.hidden = false;
+    // 앱 화면(웹뷰)에서는 자동 복사가 막힐 수 있으니, 예전 복사 방식을 시도한 뒤
+    // 결과 텍스트는 항상 선택 가능한 상자에 띄워 길게 눌러 복사할 수 있게 한다.
+    var copied = false;
+    try { copied = legacyCopy(text); } catch (e) { copied = false; }
+    try { fb.focus(); fb.select(); } catch (e3) {}
+    showToast(copied ? '결과 요약을 복사했어요 · 아래 글에서도 확인하세요' : '아래 요약을 길게 눌러 전체 선택한 뒤 복사하세요', { ms: 3400 });
+  }
+
+  function dateStamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  function cardTip(m) {
+    var keeps = m.realOrder.filter(function (x) { return m.meta[x].keep; });
+    if (keeps.length) {
+      var k = m.loanMap[keeps[0]], km = m.meta[keeps[0]];
+      return '실부담 ' + fmtRate(km.rate) + ' ' + (k.name || '대출') + ' · 예금·파킹보다 싸서 만기 유지 추천';
+    }
+    var c = comparisonCopy(m);
+    if (c.diff >= 0.5) return '명목금리 기준보다 연 ' + fmtAmt(c.diff) + ' 더 아껴요';
+    return '실부담 금리 = 명목금리 − 회사·정부 지원';
+  }
+
+  function roundRectPath(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  /* 1080×1080 공유 카드 그리기 */
+  function drawCard(ctx, m) {
+    var W = 1080, H = 1080, r = m.real, x0 = 72, xr = W - 72;
+    var FONT = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif';
+    function font(w, size) { ctx.font = w + ' ' + size + 'px ' + FONT; }
+    function fit(txt, maxW) {
+      if (ctx.measureText(txt).width <= maxW) return txt;
+      var s = txt;
+      while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+      return s + '…';
+    }
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+
+    // 배경
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#152B3E');
+    g.addColorStop(0.55, '#0F1B28');
+    g.addColorStop(1, '#090D12');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    if (ctx.createRadialGradient) {
+      var rg = ctx.createRadialGradient(860, 40, 10, 860, 40, 560);
+      rg.addColorStop(0, 'rgba(127, 231, 196, 0.20)');
+      rg.addColorStop(1, 'rgba(127, 231, 196, 0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, 640);
+    }
+
+    // 브랜드
+    font(600, 30); ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.fillText('대출 상환 순서 계산기', x0, 88);
+
+    // 우상단 기준 배지
+    var pill = '실부담 금리 기준';
+    font(700, 26);
+    var pw = ctx.measureText(pill).width + 44;
+    roundRectPath(ctx, xr - pw, 46, pw, 54, 27);
+    ctx.fillStyle = 'rgba(255,255,255,.13)';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(pill, xr - pw + 22, 82);
+
+    // 헤드라인
+    font(800, 62); ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('이 순서로 갚으세요', x0, 178);
+
+    // 순위 목록 (최대 4개)
+    var ids = m.realOrder.slice(0, 4), rowTop = 222, rowH = 124, i;
+    if (ids.length) {
+      for (i = 0; i < ids.length; i++) {
+        var id = ids[i], l = m.loanMap[id], mm = m.meta[id], a = r.alloc[id], fin = r.finalBal[id];
+        var y = rowTop + i * rowH;
+        font(800, 44); ctx.fillStyle = '#7FE7C4';
+        ctx.fillText(String(i + 1), x0, y + 52);
+        font(700, 40); ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(fit(l.name || '대출', 580), x0 + 58, y + 52);
+        font(700, 38); ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'right';
+        ctx.fillText(fmtRate(mm.rate), xr, y + 52);
+        ctx.textAlign = 'left';
+        var sub;
+        font(500, 27);
+        if (mm.keep) {
+          ctx.fillStyle = '#FCD34D';
+          sub = '중도상환 비추천 · 예금·파킹보다 싸서 만기 유지 추천';
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,.68)';
+          var parts = allocParts(a);
+          if (!parts.length) sub = '잔액 ' + fmtAmt(Math.max(0, toNum(l.bal))) + ' · 다음 순번이에요';
+          else if (fin <= 0.01) sub = parts.join(' + ') + ' → 완납';
+          else sub = parts.join(' + ') + ' 상환 · 잔액 ' + fmtAmt(fin);
+        }
+        ctx.fillText(fit(sub, xr - (x0 + 58)), x0 + 58, y + 98);
+      }
+      if (m.realOrder.length > 4) {
+        font(500, 26); ctx.fillStyle = 'rgba(255,255,255,.6)';
+        ctx.fillText('외 ' + (m.realOrder.length - 4) + '개 대출 더 있음', x0 + 58, rowTop + 3 * rowH + 98);
+      }
+    } else {
+      font(500, 30); ctx.fillStyle = 'rgba(255,255,255,.68)';
+      ctx.fillText('대출을 추가하면 추천 순서가 나와요', x0, 290);
+    }
+
+    // 큰 숫자
+    font(500, 30); ctx.fillStyle = 'rgba(255,255,255,.74)';
+    ctx.fillText('12개월 순 절약 · 중도상환수수료 차감 후', x0, 756);
+
+    var val = r.saved > 0.05 ? r.net : 0;
+    var bp = bigParts(val);
+    var numTxt = bp[0], unitTxt = bp[1];
+    var size = 124;
+    while (size > 60) {
+      font(800, size);
+      var wn = ctx.measureText(numTxt).width;
+      font(600, Math.round(size * 0.42));
+      var wu = ctx.measureText(unitTxt).width;
+      if (wn + wu + 14 <= W - x0 * 2) break;
+      size -= 6;
+    }
+    font(800, size); ctx.fillStyle = '#8BE9C8';
+    ctx.fillText(numTxt, x0 - 4, 884);
+    var numW = ctx.measureText(numTxt).width;
+    font(600, Math.round(size * 0.42)); ctx.fillStyle = 'rgba(255,255,255,.76)';
+    ctx.fillText(unitTxt, x0 - 4 + numW + 12, 884);
+
+    // 월 이자 한 줄
+    font(600, 36); ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(fit('월 이자 ' + fmtAmt(r.now) + ' → 1년 뒤 ' + fmtAmt(r.after1y), W - x0 * 2), x0, 946);
+
+    // 팁
+    font(500, 27); ctx.fillStyle = 'rgba(255,255,255,.76)';
+    ctx.fillText(fit(cardTip(m), W - x0 * 2), x0, 986);
+
+    // 푸터: 면책 문구 + 사이트 워터마크 (SITE_URL 상수만 바꾸면 공유 카드에도 자동 반영)
+    font(400, 20); ctx.fillStyle = 'rgba(255,255,255,.44)';
+    ctx.fillText(fit('참고용 시뮬레이션 · 실제 상환 조건·우대금리·수수료는 금융사 약정서 기준', W - x0 * 2), x0, 1020);
+    font(700, 23); ctx.fillStyle = 'rgba(127, 231, 196, .9)';
+    ctx.fillText(fit(SITE_NAME, W - x0 * 2), x0, 1056);
+    ctx.textAlign = 'right';
+    font(600, 22); ctx.fillStyle = 'rgba(255,255,255,.58)';
+    ctx.fillText(fit(siteHost(), W - x0 * 2), xr, 1056);
+    ctx.textAlign = 'left';
+  }
+
+  function saveCard() {
+    var c = document.createElement('canvas');
+    c.width = 1080; c.height = 1080;
+    var ctx = c.getContext ? c.getContext('2d') : null;
+    if (!ctx) { showToast('이 환경에선 카드 저장이 안 돼요. 결과 요약 복사를 이용해 주세요'); return; }
+    try {
+      drawCard(ctx, model);
+    } catch (e) { showToast('카드를 그리지 못했어요. 결과 요약 복사를 이용해 주세요'); return; }
+    var dataUrl = '';
+    try { dataUrl = c.toDataURL('image/png'); } catch (e2) { dataUrl = ''; }
+    if (!dataUrl) { showToast('이 환경에선 카드 저장이 안 돼요. 결과 요약 복사를 이용해 주세요'); return; }
+    var img = $('cardPrev');
+    img.src = dataUrl;
+    $('cardPrevWrap').hidden = false;
+    var a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = '대출상환순서_' + dateStamp() + '.png';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    try { a.click(); } catch (e3) {}
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1200);
+    showToast('결과 카드를 저장했어요 · 아래 미리보기를 길게 눌러도 저장돼요', { ms: 3400 });
+  }
+
+  /* ──────────── 이벤트 ──────────── */
+  function onLoanInput(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var k = t.getAttribute('data-k'); if (!k) return;
+    var card = t.closest ? t.closest('.loan') : null; if (!card) return;
+    var id = card.getAttribute('data-id');
+    applyLoanField(id, k, t.value, k);
+  }
+  function onLoanFocusIn(e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    var k = t.getAttribute('data-k'); if (!k || k === 'name') return;
+    var raw = String(t.value).replace(/,/g, '');
+    if (raw !== t.value) t.value = raw;
+  }
+  function onLoanFocusOut(e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    var k = t.getAttribute('data-k'); if (!k || k === 'name') return;
+    var card = t.closest ? t.closest('.loan') : null; if (!card) return;
+    var l = state.loans[card.getAttribute('data-id')]; if (!l) return;
+    if (k === 'bal' || k === 'mon') t.value = fmtInputNum(l[k], true);
+    else t.value = fmtInputNum(l[k], false);
+  }
+  function onLoanClick(e) {
+    var t = e.target; if (!t) return;
+    var btn = t.closest ? t.closest('[data-act]') : null; if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var card = btn.closest('.loan'); if (!card) return;
+    var id = card.getAttribute('data-id');
+    if (act === 'del') deleteLoan(id);
+    else if (act === 'adv') toggleAdv(id);
+  }
+  function toggleAdv(id) {
+    var card = document.getElementById('loan-' + id); if (!card) return;
+    var panel = document.getElementById('adv-' + id);
+    advOpen[id] = !advOpen[id];
+    if (panel) panel.hidden = !advOpen[id];
+    var btn = card.querySelector ? card.querySelector('[data-act="adv"]') : null;
+    if (btn) btn.setAttribute('aria-expanded', advOpen[id] ? 'true' : 'false');
+    ssSet('ui.adv.' + id, advOpen[id] ? '1' : '0');
+  }
+  function onChipClick(e) {
+    var t = e.target; if (!t) return;
+    var chip = t.closest ? t.closest('[data-preset]') : null; if (!chip) return;
+    addPreset(chip.getAttribute('data-preset'));
+  }
+  function disarmReset() {
+    resetArmed = false;
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = 0; }
+    var b = $('resetBtn'); if (b) b.textContent = '초기화';
+  }
+  function onResetTap() {
+    if (!resetArmed) {
+      resetArmed = true;
+      $('resetBtn').textContent = '한 번 더 누르면 초기화';
+      showToast('예시 대출과 여유금(목돈 1,000만 · 매달 50만 원)으로 되돌려요', { ms: 4000 });
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    resetAll();
+  }
+  function onBudgetFocusIn(e) {
+    var t = e.target; if (!t || (t.id !== 'lumpNum' && t.id !== 'monNum')) return;
+    var raw = String(t.value).replace(/,/g, '');
+    if (raw !== t.value) t.value = raw;
+  }
+  function onBudgetFocusOut(e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'lumpNum') t.value = fmtInputNum(state.lump, true);
+    else if (t.id === 'monNum') t.value = fmtInputNum(state.monthly, true);
+  }
+  function setupObserver() {
+    if (typeof IntersectionObserver === 'undefined') return;
+    var hero = $('secHero'), bar = $('miniBar');
+    if (!hero || !bar) return;
+    try {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) bar.hidden = !!entries[i].isIntersecting;
+      }, { threshold: 0 });
+      io.observe(hero);
+    } catch (e) {}
+  }
+
+  function bind() {
+    var list = $('loanList');
+    list.addEventListener('input', onLoanInput);
+    list.addEventListener('focusin', onLoanFocusIn);
+    list.addEventListener('focusout', onLoanFocusOut);
+    list.addEventListener('click', onLoanClick);
+    $('presetChips').addEventListener('click', onChipClick);
+    $('resetBtn').addEventListener('click', onResetTap);
+
+    $('lumpRange').addEventListener('input', function () { setBudget('lump', this.value, 'lumpRange'); });
+    $('lumpNum').addEventListener('input', function () { setBudget('lump', this.value, 'lumpNum'); });
+    $('monRange').addEventListener('input', function () { setBudget('monthly', this.value, 'monRange'); });
+    $('monNum').addEventListener('input', function () { setBudget('monthly', this.value, 'monNum'); });
+    ['lumpNum', 'monNum'].forEach(function (id) {
+      var el = $(id);
+      el.addEventListener('focusin', onBudgetFocusIn);
+      el.addEventListener('focusout', onBudgetFocusOut);
+    });
+
+    $('btnCopy').addEventListener('click', copySummary);
+    $('btnCard').addEventListener('click', saveCard);
+    $('miniBtn').addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    });
+    $('copyFallback').addEventListener('focus', function () { try { this.select(); } catch (e) {} });
+  }
+
+  function init() {
+    renderChips();
+    state = loadState();
+    for (var i = 0; i < state.order.length; i++) advOpen[state.order[i]] = ssGet('ui.adv.' + state.order[i]) === '1';
+    renderLoanList();
+    syncBudgetInputs('');
+    recompute();
+    bind();
+    setupObserver();
+  }
+
+  /* 테스트·디버그용 노출 */
+  window.__loanCalc = {
+    BENCH: BENCH, HORIZON: HORIZON,
+    computeModel: computeModel, simulate: simulate, loanDerived: loanDerived,
+    getState: function () { return state; }, getModel: function () { return model; },
+    addPreset: addPreset, deleteLoan: deleteLoan, undoDelete: undoDelete, resetAll: resetAll,
+    applyLoanField: applyLoanField, setBudget: setBudget,
+    buildSummaryText: buildSummaryText, comparisonCopy: comparisonCopy,
+    fmtMan: fmtMan, fmtAmt: fmtAmt, fmtRate: fmtRate, fmtWon: fmtWon,
+    drawCard: drawCard, copySummary: copySummary,
+    SITE_URL: SITE_URL, SITE_NAME: SITE_NAME, siteHost: siteHost
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>

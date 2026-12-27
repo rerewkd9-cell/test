@@ -272,6 +272,8 @@
   .bullets { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
   .bullets li { position: relative; padding-left: 12px; font-size: 13px; color: var(--quiet); line-height: 1.55; }
   .bullets li::before { content: ''; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+  .tip-line { margin-top: 14px; padding: 12px 13px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.6; color: var(--text); }
+  .tip-line b { display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 800; color: var(--mint-ink); }
 
   .fin-card .fv { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
   .fin-card .fv > div { min-width: 0; }
@@ -343,6 +345,13 @@
     .hero h1 { font-size: 33px; }
     .qtext { font-size: 24px; }
     .two { grid-template-columns: 1fr 1fr; }
+  }
+  /* 작은 폰(폭 400px 이하)에서 두 칸 버튼이 넘치지 않게 */
+  @media (max-width: 400px) {
+    .hero h1 { font-size: 26px; }
+    .res-name { font-size: 29px; }
+    .share-grid .btn { font-size: 12.5px; padding: 0 6px; gap: 4px; letter-spacing: -.01em; }
+    .share-grid .btn svg { width: 15px; height: 15px; flex: none; }
   }
 </style>
 </head>
@@ -556,6 +565,7 @@
           <ul class="bullets" id="resBad"></ul>
         </div>
       </div>
+      <p class="tip-line" id="resTip"></p>
     </div>
 
     <div class="block fin-card" id="resFinBlock">
@@ -1198,8 +1208,8 @@ var QUIZ_CORE = (function () {
       var pair = '찰떡궁합 ' + cm.bestName + ' · 환장궁합 ' + cm.worstName;
       ctx.fillText(fitText(ctx, pair, W - pad * 2), W / 2, 864);
       if (cm.netText) {
-        font(700, 30); ctx.fillStyle = '#FFFFFF';
-        ctx.fillText('순자산 약 ' + cm.netText, W / 2, 912);
+        font(700, 29); ctx.fillStyle = '#9DF0D4';
+        ctx.fillText('순자산 약 ' + cm.netText, W / 2, 916);
       }
       ctx.textAlign = 'left';
       font(500, 21); ctx.fillStyle = 'rgba(255,255,255,.42)';
@@ -1245,14 +1255,14 @@ var QUIZ_CORE = (function () {
 
     var y = top + 200;
     if (cm.netText) {
-      font(700, 34); ctx.fillStyle = '#FFFFFF';
+      font(700, 32); ctx.fillStyle = '#9DF0D4';
       ctx.fillText('순자산 약 ' + cm.netText, W / 2, y);
-      y += 48;
+      y += 56;
     }
 
-    font(600, 27); ctx.fillStyle = 'rgba(255,255,255,.72)';
+    font(600, 26); ctx.fillStyle = 'rgba(255,255,255,.72)';
     ctx.fillText(fitText(ctx, '찰떡궁합 ' + cm.bestName + ' · 환장궁합 ' + cm.worstName, W - pad * 2), W / 2, y);
-    y += 66;
+    y += 70;
 
     font(500, 30); ctx.fillStyle = 'rgba(255,255,255,.82)';
     var sl = wrapText(ctx, res.strategy, W - pad * 2 - 20, 3);
@@ -1492,6 +1502,7 @@ if (typeof window !== 'undefined') { window.QUIZ_CORE = QUIZ_CORE; }
 
     $('resGood').innerHTML = a.good.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     $('resBad').innerHTML = a.bad.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    $('resTip').innerHTML = '<b>오늘 할 일 한 줄</b>' + esc(a.tip);
 
     var fin = res.finance;
     var finBlock = $('resFinBlock');

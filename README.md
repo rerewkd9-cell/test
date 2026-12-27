@@ -2,8 +2,8 @@
 
 명목금리가 아니라 **내가 실제로 부담하는 금리**를 기준으로, 사내대출·마이너스통장·전세대출 중 어디부터 갚아야 진짜 이득인지 계산하는 무료 정적 웹 계산기입니다.
 
-- 사이트: <https://rerewkd9-cell.github.io/loan-payoff-calc/>
-- 개인정보처리방침: <https://rerewkd9-cell.github.io/loan-payoff-calc/privacy.html>
+- 사이트: <https://rerewkd9-cell.github.io/test/>
+- 개인정보처리방침: <https://rerewkd9-cell.github.io/test/privacy.html>
 
 ## 파일 구성
 

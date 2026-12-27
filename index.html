@@ -113,6 +113,16 @@
   .head h1 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
   .head-sub { margin-top: 4px; font-size: 13px; color: var(--quiet); line-height: 1.45; }
   .head-sub b { color: var(--text); font-weight: 700; }
+  /* 대출 동물 유형 테스트로 가는 작은 진입 링크 */
+  .quiz-pill {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 11px;
+    min-height: 40px; padding: 0 14px; border-radius: 999px;
+    background: var(--good-soft); color: var(--good);
+    font-size: 13px; font-weight: 700; text-decoration: none; line-height: 1.2;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .quiz-pill:hover { opacity: .88; }
+  .quiz-pill:active { transform: scale(.97); }
 
   .layout { display: flex; flex-direction: column; gap: 14px; }
   .col { display: contents; }
@@ -444,6 +454,7 @@
   <header class="head">
     <h1>대출 상환 순서 계산기</h1>
     <p class="head-sub">회사·정부 지원금을 뺀 <b>실부담 금리</b>로 — 어디부터 갚아야 진짜 이득인지 30초 계산</p>
+    <a class="quiz-pill" href="./quiz.html">🐾 나의 대출 동물 유형 테스트 해보기 →</a>
   </header>
 
   <div class="layout">

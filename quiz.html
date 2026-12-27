@@ -859,6 +859,12 @@ var QUIZ_CORE = (function () {
     if (v < 0) return '마이너스 ' + fmtMan(-v);
     return fmtMan(v);
   }
+  /* 화면·카드에 그대로 쓰는 표기: 0원 / 마이너스 3,000만 / 약 2억 2,500만 */
+  function fmtNetLabel(v) {
+    if (v < 0) return '마이너스 ' + fmtMan(-v);
+    if (Math.abs(v) < 0.5) return '0원';
+    return '약 ' + fmtMan(v);
+  }
   function fmtRatio(r) {
     if (r === null || r === undefined) return '계산 불가';
     if (r > 999) return '999%+';
@@ -979,7 +985,7 @@ var QUIZ_CORE = (function () {
     };
     if (f && showNet) {
       out.ratioText = fmtRatio(f.ratio);
-      out.netText = fmtNet(f.net);
+      out.netText = fmtNetLabel(f.net);
     }
     return out;
   }
@@ -1139,6 +1145,7 @@ var QUIZ_CORE = (function () {
       ctx.globalAlpha = 1;
     }
     var mx = x + (pos / 100) * w;
+    mx = Math.max(x + 2, Math.min(x + w - 2, mx));
     rr(ctx, mx - 2, y - 5, 4, h + 10, 2);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
@@ -1209,7 +1216,7 @@ var QUIZ_CORE = (function () {
       ctx.fillText(fitText(ctx, pair, W - pad * 2), W / 2, 864);
       if (cm.netText) {
         font(700, 29); ctx.fillStyle = '#9DF0D4';
-        ctx.fillText('순자산 약 ' + cm.netText, W / 2, 916);
+        ctx.fillText('순자산 ' + cm.netText, W / 2, 916);
       }
       ctx.textAlign = 'left';
       font(500, 21); ctx.fillStyle = 'rgba(255,255,255,.42)';
@@ -1256,7 +1263,7 @@ var QUIZ_CORE = (function () {
     var y = top + 200;
     if (cm.netText) {
       font(700, 32); ctx.fillStyle = '#9DF0D4';
-      ctx.fillText('순자산 약 ' + cm.netText, W / 2, y);
+      ctx.fillText('순자산 ' + cm.netText, W / 2, y);
       y += 56;
     }
 
@@ -1294,7 +1301,7 @@ var QUIZ_CORE = (function () {
     score: score, buildResult: buildResult, cardModel: cardModel,
     computeFinance: computeFinance, financeFromBands: financeFromBands, financeFromExact: financeFromExact,
     tierOf: tierOf, scaleOf: scaleOf,
-    fmtMan: fmtMan, fmtNet: fmtNet, fmtRatio: fmtRatio, num: num, group: group,
+    fmtMan: fmtMan, fmtNet: fmtNet, fmtNetLabel: fmtNetLabel, fmtRatio: fmtRatio, num: num, group: group,
     drawEmblem: drawEmblem, drawCard: drawCard, drawGauge: drawGauge, rr: rr,
     fitText: fitText, wrapText: wrapText
   };
@@ -1453,7 +1460,7 @@ if (typeof window !== 'undefined') { window.QUIZ_CORE = QUIZ_CORE; }
     nums.hidden = false;
     empty.hidden = true;
     var netEl = $('pvNet');
-    netEl.textContent = (fin.net < 0 ? '' : '약 ') + C.fmtNet(fin.net);
+    netEl.textContent = C.fmtNetLabel(fin.net);
     netEl.className = fin.net < 0 ? 'neg' : '';
     $('pvRatio').textContent = C.fmtRatio(fin.ratio);
     btn.disabled = false;
@@ -1509,7 +1516,7 @@ if (typeof window !== 'undefined') { window.QUIZ_CORE = QUIZ_CORE; }
     if (fin) {
       $('resFinSub').hidden = false;
       $('resFinSub').textContent = '순자산과 부채비율로 본 현재 위치예요. 입력값은 기기 밖으로 나가지 않아요.';
-      $('resNet').textContent = (fin.net < 0 ? '' : '약 ') + C.fmtNet(fin.net);
+      $('resNet').textContent = C.fmtNetLabel(fin.net);
       $('resNet').className = fin.net < 0 ? 'neg' : '';
       $('resNetNote').textContent = fin.estimated ? '구간 중간값으로 어림' : '직접 입력한 값';
       $('resRatio').textContent = C.fmtRatio(fin.ratio);
